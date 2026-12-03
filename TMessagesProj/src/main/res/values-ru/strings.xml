@@ -271,4 +271,7 @@
     <string name="KumoGhostDontSendTyping">Не отправлять «печатает...»</string>
     <string name="KumoGhostDontSendOnline">Не отправлять статус «в сети»</string>
     <string name="KumoGhostModeInfo">Скрывает вашу активность, блокируя выбранные исходящие статусы и отметки о прочтении.</string>
+    <string name="KumoSecretHint">Иногда самое интересное спрятано под подушкой.</string>
+    <string name="KumoSecretHide">Спрятать обратно</string>
+    <string name="KumoSecretHideInfo">Скрывает этот раздел. Настройки сохранятся. Чтобы открыть его снова, повторите ритуал.</string>
 </resources>

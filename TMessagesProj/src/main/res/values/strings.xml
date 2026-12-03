@@ -11687,4 +11687,7 @@
     <string name="KumoGhostDontSendTyping">Don\'t send typing status</string>
     <string name="KumoGhostDontSendOnline">Don\'t send online status</string>
     <string name="KumoGhostModeInfo">Hides your activity by blocking selected outgoing status and read requests.</string>
+    <string name="KumoSecretHint">Sometimes the most interesting things are hidden under the pillow.</string>
+    <string name="KumoSecretHide">Hide again</string>
+    <string name="KumoSecretHideInfo">Hides this section. Your settings stay as they are. To open it again, repeat the ritual.</string>
 </resources>

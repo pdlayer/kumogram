@@ -4499,6 +4499,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (peer == 0) {
             return;
         }
+        if (message != null && retryMessageObject == null) {
+            KumoConfig.onOutgoingTextMessage(currentAccount, peer, message);
+        }
         if (richMessage != null && DialogObject.isEncryptedDialog(peer)) {
             return;
         }
