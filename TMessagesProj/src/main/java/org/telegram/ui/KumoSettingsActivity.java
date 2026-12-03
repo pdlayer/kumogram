@@ -1,32 +1,48 @@
 package org.telegram.ui;
 
-import android.content.Context;
-import android.content.res.Configuration;
-import android.view.View;
+import static org.telegram.messenger.AndroidUtilities.dp;
 
-import org.telegram.messenger.ApplicationLoader;
+import android.content.Context;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.core.graphics.ColorUtils;
+
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.KumoConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.tgnet.tl.TL_account;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.ui.Components.UniversalRecyclerView;
 
 import java.util.ArrayList;
-import java.util.Locale;
 
 public class KumoSettingsActivity extends UniversalFragment {
+    private static final int ID_GHOST_MODE = 1;
+    private static final int ID_GHOST_READ_MESSAGES = 2;
+    private static final int ID_GHOST_READ_STORIES = 3;
+    private static final int ID_GHOST_TYPING = 4;
+    private static final int ID_GHOST_ONLINE = 5;
+
     public static String getEntryTitle() {
-        // Kumo resources are not in Telegram's generated language-pack string table.
-        Context context = ApplicationLoader.applicationContext;
-        Locale locale = LocaleController.getInstance().getCurrentLocale();
-        if (locale != null) {
-            Configuration configuration = new Configuration(context.getResources().getConfiguration());
-            configuration.setLocale(locale);
-            context = context.createConfigurationContext(configuration);
-        }
-        return context.getString(R.string.KumoSettingsEntry);
+        return LocaleController.getString(R.string.KumoSettingsEntry);
     }
 
     @Override
@@ -60,16 +76,204 @@ public class KumoSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asHeader("KumoGram"));
-        items.add(UItem.asShadow(BuildVars.BUILD_VERSION_STRING));
+        items.add(HeaderFactory.of("KumoGram", BuildVars.BUILD_VERSION_STRING));
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.KumoGhostModeSection)));
+        boolean ghostEnabled = KumoConfig.isGhostModeEnabled();
+        items.add(UItem.asCheck(ID_GHOST_MODE, LocaleController.getString(R.string.KumoGhostModeEnable)).setChecked(ghostEnabled));
+        if (ghostEnabled) {
+            items.add(SubCheckFactory.of(ID_GHOST_READ_MESSAGES, LocaleController.getString(R.string.KumoGhostDontReadMessages), KumoConfig.isGhostDontReadMessages()));
+            items.add(SubCheckFactory.of(ID_GHOST_READ_STORIES, LocaleController.getString(R.string.KumoGhostDontReadStories), KumoConfig.isGhostDontReadStories()));
+            items.add(SubCheckFactory.of(ID_GHOST_TYPING, LocaleController.getString(R.string.KumoGhostDontSendTyping), KumoConfig.isGhostDontSendTyping()));
+            items.add(SubCheckFactory.of(ID_GHOST_ONLINE, LocaleController.getString(R.string.KumoGhostDontSendOnline), KumoConfig.isGhostDontSendOnline()));
+        }
+        items.add(UItem.asShadow(LocaleController.getString(R.string.KumoGhostModeInfo)));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_GHOST_MODE) {
+            boolean enabled = !KumoConfig.isGhostModeEnabled();
+            KumoConfig.setGhostModeEnabled(enabled);
+            if (enabled && KumoConfig.isGhostDontSendOnline()) {
+                sendOfflineStatus();
+            }
+            listView.adapter.update(true);
+        } else if (item.id == ID_GHOST_READ_MESSAGES) {
+            KumoConfig.setGhostDontReadMessages(!KumoConfig.isGhostDontReadMessages());
+            listView.adapter.update(true);
+        } else if (item.id == ID_GHOST_READ_STORIES) {
+            KumoConfig.setGhostDontReadStories(!KumoConfig.isGhostDontReadStories());
+            listView.adapter.update(true);
+        } else if (item.id == ID_GHOST_TYPING) {
+            KumoConfig.setGhostDontSendTyping(!KumoConfig.isGhostDontSendTyping());
+            listView.adapter.update(true);
+        } else if (item.id == ID_GHOST_ONLINE) {
+            boolean enabled = !KumoConfig.isGhostDontSendOnline();
+            KumoConfig.setGhostDontSendOnline(enabled);
+            if (enabled && KumoConfig.isGhostModeEnabled()) {
+                sendOfflineStatus();
+            }
+            listView.adapter.update(true);
+        }
+    }
+
+    private void sendOfflineStatus() {
+        TL_account.updateStatus req = new TL_account.updateStatus();
+        req.offline = true;
+        getConnectionsManager().sendRequest(req, null);
     }
 
     @Override
     protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
         return false;
+    }
+
+    private static class HeaderView extends LinearLayout implements Theme.Colorable {
+        private final ImageView logoView;
+        private final TextView nameView;
+        private final TextView versionView;
+        private final Theme.ResourcesProvider resourcesProvider;
+
+        public HeaderView(Context context, Theme.ResourcesProvider resourcesProvider) {
+            super(context);
+            this.resourcesProvider = resourcesProvider;
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER_HORIZONTAL);
+            setPadding(dp(16), dp(24), dp(16), dp(24));
+            setLayoutParams(new RecyclerListView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+
+            logoView = new ImageView(context);
+            logoView.setImageResource(R.drawable.kumo_settings_icon);
+            logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logoView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            addView(logoView, LayoutHelper.createLinear(72, 72, Gravity.CENTER_HORIZONTAL));
+
+            nameView = new TextView(context);
+            nameView.setTypeface(AndroidUtilities.bold());
+            nameView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+            nameView.setGravity(Gravity.CENTER_HORIZONTAL);
+            ThemeBind.textColor(nameView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+            addView(nameView, LayoutHelper.createLinear(
+                LayoutHelper.WRAP_CONTENT,
+                LayoutHelper.WRAP_CONTENT,
+                Gravity.CENTER_HORIZONTAL,
+                0, 12, 0, 0
+            ));
+
+            versionView = new TextView(context);
+            versionView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            versionView.setGravity(Gravity.CENTER_HORIZONTAL);
+            ThemeBind.textColor(versionView, Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
+            addView(versionView, LayoutHelper.createLinear(
+                LayoutHelper.WRAP_CONTENT,
+                LayoutHelper.WRAP_CONTENT,
+                Gravity.CENTER_HORIZONTAL,
+                0, 4, 0, 0
+            ));
+
+            updateColors();
+        }
+
+        public void set(CharSequence name, CharSequence version) {
+            nameView.setText(name);
+            versionView.setText(version);
+        }
+
+        @Override
+        public void updateColors() {
+            logoView.setColorFilter(new PorterDuffColorFilter(
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider),
+                PorterDuff.Mode.SRC_IN
+            ));
+        }
+    }
+
+    public static class HeaderFactory extends UItem.UItemFactory<HeaderView> {
+        static { setup(new HeaderFactory()); }
+
+        @Override
+        public HeaderView createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
+            return new HeaderView(context, resourcesProvider);
+        }
+
+        @Override
+        public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
+            ((HeaderView) view).set(item.text, item.subtext);
+        }
+
+        @Override
+        public boolean isShadow() {
+            return true;
+        }
+
+        @Override
+        public boolean isClickable() {
+            return false;
+        }
+
+        public static UItem of(CharSequence name, CharSequence version) {
+            UItem item = UItem.ofFactory(HeaderFactory.class);
+            item.text = name;
+            item.subtext = version;
+            return item;
+        }
+    }
+
+    private static class SubCheckCell extends TextCheckCell implements Theme.Colorable {
+        private final Theme.ResourcesProvider resourcesProvider;
+        private boolean isLast;
+
+        public SubCheckCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+            super(context, 21, false, resourcesProvider);
+            this.resourcesProvider = resourcesProvider;
+            updateColors();
+        }
+
+        public void setIsLast(boolean last) {
+            if (isLast != last) {
+                isLast = last;
+                updateColors();
+            }
+        }
+
+        @Override
+        public void updateColors() {
+            int surface = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
+            boolean isDark = AndroidUtilities.computePerceivedBrightness(surface) < 0.5f;
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(ColorUtils.setAlphaComponent(0xFF000000, isDark ? 48 : 16));
+            float r = isLast ? dp(16) : 0f;
+            bg.setCornerRadii(new float[]{0f, 0f, 0f, 0f, r, r, r, r});
+            setBackground(bg);
+        }
+    }
+
+    public static class SubCheckFactory extends UItem.UItemFactory<SubCheckCell> {
+        static { setup(new SubCheckFactory()); }
+
+        @Override
+        public SubCheckCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
+            return new SubCheckCell(context, resourcesProvider);
+        }
+
+        @Override
+        public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
+            SubCheckCell cell = (SubCheckCell) view;
+            cell.setTextAndCheck(item.text, item.checked, divider);
+            cell.setIsLast(!divider);
+            cell.updateColors();
+        }
+
+        public static UItem of(int id, CharSequence text, boolean checked) {
+            UItem item = UItem.ofFactory(SubCheckFactory.class);
+            item.id = id;
+            item.text = text;
+            item.checked = checked;
+            return item;
+        }
     }
 }

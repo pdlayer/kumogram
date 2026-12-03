@@ -1,0 +1,137 @@
+package org.telegram.messenger;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.telegram.tgnet.TLObject;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tgnet.tl.TL_stories;
+
+public final class KumoConfig {
+    private static final String PREFS_NAME = "kumogram_config";
+
+    private static final String KEY_GHOST_MODE = "ghost_mode_enabled";
+    private static final String KEY_GHOST_DONT_READ_MESSAGES = "ghost_dont_read_messages";
+    private static final String KEY_GHOST_DONT_READ_STORIES = "ghost_dont_read_stories";
+    private static final String KEY_GHOST_DONT_SEND_TYPING = "ghost_dont_send_typing";
+    private static final String KEY_GHOST_DONT_SEND_ONLINE = "ghost_dont_send_online";
+
+    private static volatile boolean loaded;
+    private static boolean ghostModeEnabled;
+    private static boolean ghostDontReadMessages = true;
+    private static boolean ghostDontReadStories = true;
+    private static boolean ghostDontSendTyping = true;
+    private static boolean ghostDontSendOnline = true;
+
+    private KumoConfig() {
+    }
+
+    private static SharedPreferences getPrefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static void ensureLoaded() {
+        if (loaded || ApplicationLoader.applicationContext == null) {
+            return;
+        }
+        synchronized (KumoConfig.class) {
+            if (loaded || ApplicationLoader.applicationContext == null) {
+                return;
+            }
+            SharedPreferences prefs = getPrefs();
+            ghostModeEnabled = prefs.getBoolean(KEY_GHOST_MODE, false);
+            ghostDontReadMessages = prefs.getBoolean(KEY_GHOST_DONT_READ_MESSAGES, true);
+            ghostDontReadStories = prefs.getBoolean(KEY_GHOST_DONT_READ_STORIES, true);
+            ghostDontSendTyping = prefs.getBoolean(KEY_GHOST_DONT_SEND_TYPING, true);
+            ghostDontSendOnline = prefs.getBoolean(KEY_GHOST_DONT_SEND_ONLINE, true);
+            loaded = true;
+        }
+    }
+
+    public static boolean isGhostModeEnabled() {
+        ensureLoaded();
+        return ghostModeEnabled;
+    }
+
+    public static void setGhostModeEnabled(boolean enabled) {
+        ensureLoaded();
+        ghostModeEnabled = enabled;
+        getPrefs().edit().putBoolean(KEY_GHOST_MODE, enabled).apply();
+    }
+
+    public static boolean isGhostDontReadMessages() {
+        ensureLoaded();
+        return ghostDontReadMessages;
+    }
+
+    public static void setGhostDontReadMessages(boolean enabled) {
+        ensureLoaded();
+        ghostDontReadMessages = enabled;
+        getPrefs().edit().putBoolean(KEY_GHOST_DONT_READ_MESSAGES, enabled).apply();
+    }
+
+    public static boolean isGhostDontReadStories() {
+        ensureLoaded();
+        return ghostDontReadStories;
+    }
+
+    public static void setGhostDontReadStories(boolean enabled) {
+        ensureLoaded();
+        ghostDontReadStories = enabled;
+        getPrefs().edit().putBoolean(KEY_GHOST_DONT_READ_STORIES, enabled).apply();
+    }
+
+    public static boolean isGhostDontSendTyping() {
+        ensureLoaded();
+        return ghostDontSendTyping;
+    }
+
+    public static void setGhostDontSendTyping(boolean enabled) {
+        ensureLoaded();
+        ghostDontSendTyping = enabled;
+        getPrefs().edit().putBoolean(KEY_GHOST_DONT_SEND_TYPING, enabled).apply();
+    }
+
+    public static boolean isGhostDontSendOnline() {
+        ensureLoaded();
+        return ghostDontSendOnline;
+    }
+
+    public static void setGhostDontSendOnline(boolean enabled) {
+        ensureLoaded();
+        ghostDontSendOnline = enabled;
+        getPrefs().edit().putBoolean(KEY_GHOST_DONT_SEND_ONLINE, enabled).apply();
+    }
+
+    public static boolean shouldDropOutgoingRequest(TLObject object) {
+        if (!isGhostModeEnabled() || object == null) {
+            return false;
+        }
+        if (ghostDontReadMessages && (
+            object instanceof TLRPC.TL_messages_readHistory ||
+            object instanceof TLRPC.TL_channels_readHistory ||
+            object instanceof TLRPC.TL_messages_readEncryptedHistory ||
+            object instanceof TLRPC.TL_messages_readMessageContents ||
+            object instanceof TLRPC.TL_messages_readDiscussion
+        )) {
+            return true;
+        }
+        if (ghostDontReadStories && object instanceof TL_stories.TL_stories_readStories) {
+            return true;
+        }
+        if (ghostDontSendTyping && (
+            object instanceof TLRPC.TL_messages_setTyping ||
+            object instanceof TLRPC.TL_messages_setEncryptedTyping
+        )) {
+            return true;
+        }
+        if (ghostDontSendOnline && object instanceof TL_account.updateStatus) {
+            TL_account.updateStatus req = (TL_account.updateStatus) object;
+            if (!req.offline) {
+                req.offline = true;
+            }
+        }
+        return false;
+    }
+}

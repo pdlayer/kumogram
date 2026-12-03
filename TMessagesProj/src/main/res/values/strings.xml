@@ -11679,4 +11679,12 @@
     <string name="FpnvConsentSimSlot">SIM Slot</string>
     <string name="FpnvConsentSimSlotValue">SIM %1$d</string>
     <string name="FpnvConsentPhoneNumber">Phone Number</string>
+    <string name="KumoSettingsEntry">KumoGram Settings</string>
+    <string name="KumoGhostModeSection">Ghost Mode</string>
+    <string name="KumoGhostModeEnable">Enable Ghost Mode</string>
+    <string name="KumoGhostDontReadMessages">Don\'t read messages</string>
+    <string name="KumoGhostDontReadStories">Don\'t view stories</string>
+    <string name="KumoGhostDontSendTyping">Don\'t send typing status</string>
+    <string name="KumoGhostDontSendOnline">Don\'t send online status</string>
+    <string name="KumoGhostModeInfo">Hides your activity by blocking selected outgoing status and read requests.</string>
 </resources>

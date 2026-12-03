@@ -263,4 +263,12 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
+    <string name="KumoSettingsEntry">Настройки KumoGram</string>
+    <string name="KumoGhostModeSection">Режим призрака</string>
+    <string name="KumoGhostModeEnable">Включить режим призрака</string>
+    <string name="KumoGhostDontReadMessages">Не читать сообщения</string>
+    <string name="KumoGhostDontReadStories">Не просматривать истории</string>
+    <string name="KumoGhostDontSendTyping">Не отправлять «печатает...»</string>
+    <string name="KumoGhostDontSendOnline">Не отправлять статус «в сети»</string>
+    <string name="KumoGhostModeInfo">Скрывает вашу активность, блокируя выбранные исходящие статусы и отметки о прочтении.</string>
 </resources>
