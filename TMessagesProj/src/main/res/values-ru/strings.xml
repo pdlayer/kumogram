@@ -271,7 +271,8 @@
     <string name="KumoGhostDontSendTyping">Не отправлять «печатает...»</string>
     <string name="KumoGhostDontSendOnline">Не отправлять статус «в сети»</string>
     <string name="KumoGhostModeInfo">Скрывает вашу активность, блокируя выбранные исходящие статусы и отметки о прочтении.</string>
-    <string name="KumoSecretHint">Иногда самое интересное спрятано под подушкой.</string>
-    <string name="KumoSecretHide">Спрятать обратно</string>
-    <string name="KumoSecretHideInfo">Скрывает этот раздел. Настройки сохранятся. Чтобы открыть его снова, повторите ритуал.</string>
+    <string name="KumoRestrictionsSection">Ограничения Telegram</string>
+    <string name="KumoHideSponsored">Скрыть спонсорские сообщения</string>
+    <string name="KumoAllowProtectedContent">Разрешить копирование и сохранение защищённого контента</string>
+    <string name="KumoRestrictionsInfo">Эти функции нарушают условия использования Telegram API. Используйте на свой риск.</string>
 </resources>

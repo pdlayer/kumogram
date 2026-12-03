@@ -8,8 +8,6 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_stories;
 
-import java.util.Locale;
-
 public final class KumoConfig {
     private static final String PREFS_NAME = "kumogram_config";
 
@@ -18,15 +16,9 @@ public final class KumoConfig {
     private static final String KEY_GHOST_DONT_READ_STORIES = "ghost_dont_read_stories";
     private static final String KEY_GHOST_DONT_SEND_TYPING = "ghost_dont_send_typing";
     private static final String KEY_GHOST_DONT_SEND_ONLINE = "ghost_dont_send_online";
-    private static final String KEY_SECRET_STEP = "secret_step";
     private static final String KEY_SECRET_UNLOCKED = "secret_unlocked";
-
-    // Secret ritual, in order: spin around, tell mom you love her,
-    // hop 20 times, then look under the pillow (long-press the logo).
-    public static final int SECRET_STEP_SPIN = 0;
-    public static final int SECRET_STEP_MOM = 1;
-    public static final int SECRET_STEP_JUMPS = 2;
-    public static final int SECRET_STEP_PILLOW = 3;
+    private static final String KEY_HIDE_SPONSORED = "hide_sponsored";
+    private static final String KEY_ALLOW_PROTECTED_CONTENT = "allow_protected_content";
 
     private static volatile boolean loaded;
     private static boolean ghostModeEnabled;
@@ -34,8 +26,9 @@ public final class KumoConfig {
     private static boolean ghostDontReadStories = true;
     private static boolean ghostDontSendTyping = true;
     private static boolean ghostDontSendOnline = true;
-    private static int secretStep;
     private static boolean secretUnlocked;
+    private static boolean hideSponsored;
+    private static boolean allowProtectedContent;
 
     private KumoConfig() {
     }
@@ -58,8 +51,9 @@ public final class KumoConfig {
             ghostDontReadStories = prefs.getBoolean(KEY_GHOST_DONT_READ_STORIES, true);
             ghostDontSendTyping = prefs.getBoolean(KEY_GHOST_DONT_SEND_TYPING, true);
             ghostDontSendOnline = prefs.getBoolean(KEY_GHOST_DONT_SEND_ONLINE, true);
-            secretStep = prefs.getInt(KEY_SECRET_STEP, SECRET_STEP_SPIN);
             secretUnlocked = prefs.getBoolean(KEY_SECRET_UNLOCKED, false);
+            hideSponsored = prefs.getBoolean(KEY_HIDE_SPONSORED, false);
+            allowProtectedContent = prefs.getBoolean(KEY_ALLOW_PROTECTED_CONTENT, false);
             loaded = true;
         }
     }
@@ -119,80 +113,38 @@ public final class KumoConfig {
         getPrefs().edit().putBoolean(KEY_GHOST_DONT_SEND_ONLINE, enabled).apply();
     }
 
+    /** The hidden section is revealed by long-pressing the KumoGram logo. */
     public static boolean isSecretUnlocked() {
         ensureLoaded();
         return secretUnlocked;
     }
 
-    public static int getSecretStep() {
+    public static void setSecretUnlocked(boolean unlocked) {
         ensureLoaded();
-        return secretStep;
+        secretUnlocked = unlocked;
+        getPrefs().edit().putBoolean(KEY_SECRET_UNLOCKED, unlocked).apply();
     }
 
-    /**
-     * Moves the secret ritual forward only when {@code expectedStep} is the current step.
-     * Returns true when the step was accepted.
-     */
-    public static synchronized boolean advanceSecretStep(int expectedStep) {
+    public static boolean isHideSponsored() {
         ensureLoaded();
-        if (secretUnlocked || secretStep != expectedStep) {
-            return false;
-        }
-        if (expectedStep >= SECRET_STEP_PILLOW) {
-            secretUnlocked = true;
-            secretStep = SECRET_STEP_SPIN;
-        } else {
-            secretStep = expectedStep + 1;
-        }
-        getPrefs().edit()
-            .putInt(KEY_SECRET_STEP, secretStep)
-            .putBoolean(KEY_SECRET_UNLOCKED, secretUnlocked)
-            .apply();
-        return true;
+        return hideSponsored;
     }
 
-    /** Hides the secret section again. Feature settings are kept. */
-    public static synchronized void lockSecret() {
+    public static void setHideSponsored(boolean enabled) {
         ensureLoaded();
-        secretUnlocked = false;
-        secretStep = SECRET_STEP_SPIN;
-        getPrefs().edit()
-            .putInt(KEY_SECRET_STEP, secretStep)
-            .putBoolean(KEY_SECRET_UNLOCKED, false)
-            .apply();
+        hideSponsored = enabled;
+        getPrefs().edit().putBoolean(KEY_HIDE_SPONSORED, enabled).apply();
     }
 
-    /** Called for every outgoing text message; completes the "tell mom" step. */
-    public static void onOutgoingTextMessage(int account, long dialogId, CharSequence text) {
-        if (text == null || dialogId <= 0 || isSecretUnlocked() || getSecretStep() != SECRET_STEP_MOM) {
-            return;
-        }
-        String normalized = text.toString().toLowerCase(Locale.ROOT).replace('\u0451', '\u0435');
-        if (!normalized.contains("\u044f \u0442\u0435\u0431\u044f \u043b\u044e\u0431\u043b\u044e") && !normalized.contains("i love you")) {
-            return;
-        }
-        TLRPC.User user = MessagesController.getInstance(account).getUser(dialogId);
-        if (user == null || user.bot || UserObject.isUserSelf(user)) {
-            return;
-        }
-        String name = ((user.first_name != null ? user.first_name : "") + " " + (user.last_name != null ? user.last_name : "")).toLowerCase(Locale.ROOT);
-        if (isMomName(name)) {
-            advanceSecretStep(SECRET_STEP_MOM);
-        }
+    public static boolean isAllowProtectedContent() {
+        ensureLoaded();
+        return allowProtectedContent;
     }
 
-    private static boolean isMomName(String name) {
-        for (String word : name.split("[^\\p{L}]+")) {
-            if (word.isEmpty()) {
-                continue;
-            }
-            // \u043c\u0430\u043c = "мам" (мама, мамочка, мамуля), \u0430\u043d\u0430 = "ана" (kazakh)
-            if (word.startsWith("\u043c\u0430\u043c") || word.startsWith("mom") || word.startsWith("mam") || word.startsWith("mum")
-                || word.equals("mother") || word.equals("\u0430\u043d\u0430") || word.equals("\u0430\u043d\u0430\u043c") || word.equals("\u0430\u043d\u0430\u0448\u044b\u043c")) {
-                return true;
-            }
-        }
-        return false;
+    public static void setAllowProtectedContent(boolean enabled) {
+        ensureLoaded();
+        allowProtectedContent = enabled;
+        getPrefs().edit().putBoolean(KEY_ALLOW_PROTECTED_CONTENT, enabled).apply();
     }
 
     public static boolean shouldDropOutgoingRequest(TLObject object) {
