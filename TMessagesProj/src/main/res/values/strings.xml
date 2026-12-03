@@ -11697,4 +11697,17 @@
     <string name="KumoTimeWithSeconds">Show time with seconds</string>
     <string name="KumoSaveDeleted">Save deleted messages</string>
     <string name="KumoDeletedMark">deleted</string>
+    <string name="KumoPhoneHidden">Number hidden</string>
+    <string name="KumoIdDc">ID %1$s · DC %2$s</string>
+    <string name="KumoRegisteredApprox">Registered ≈ %1$s</string>
+    <string name="KumoCalculator">Calculator and currency converter</string>
+    <string name="KumoNoRounding">Do not round numbers</string>
+    <string name="KumoCalculatorInfo">End a message with \"=\" to calculate it: 12*(3+4)= or 100 usd= or 100 usd to eur=.</string>
+    <string name="KumoProfileSection">Profile</string>
+    <string name="KumoShowIdDc">Show ID, DC and registration date</string>
+    <string name="KumoHidePhone">Hide my phone number</string>
+    <string name="KumoShowIdDcInfo">Tap the ID row in a profile to copy the ID. The registration date is an estimate.</string>
+    <string name="KumoNetworkSection">Network</string>
+    <string name="KumoSpeedBoost">Faster downloads and uploads</string>
+    <string name="KumoSpeedBoostInfo">Uses bigger file parts and more parallel requests. May use more battery and data.</string>
 </resources>

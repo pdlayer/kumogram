@@ -21,6 +21,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.KumoConfig;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -49,6 +50,11 @@ public class KumoSettingsActivity extends UniversalFragment {
     private static final int ID_SAVE_DELETED = 9;
     private static final int ID_DISABLE_DOUBLE_TAP = 10;
     private static final int ID_TIME_SECONDS = 11;
+    private static final int ID_CALCULATOR = 12;
+    private static final int ID_NO_ROUNDING = 13;
+    private static final int ID_SHOW_ID_DC = 14;
+    private static final int ID_HIDE_PHONE = 15;
+    private static final int ID_SPEED_BOOST = 16;
 
     public static String getEntryTitle() {
         return LocaleController.getString(R.string.KumoSettingsEntry);
@@ -90,7 +96,18 @@ public class KumoSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(LocaleController.getString(R.string.KumoChatsSection)));
         items.add(UItem.asCheck(ID_DISABLE_DOUBLE_TAP, LocaleController.getString(R.string.KumoDisableDoubleTap)).setChecked(KumoConfig.isDisableDoubleTap()));
         items.add(UItem.asCheck(ID_TIME_SECONDS, LocaleController.getString(R.string.KumoTimeWithSeconds)).setChecked(KumoConfig.isTimeWithSeconds()));
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asCheck(ID_CALCULATOR, LocaleController.getString(R.string.KumoCalculator)).setChecked(KumoConfig.isCalculator()));
+        items.add(UItem.asCheck(ID_NO_ROUNDING, LocaleController.getString(R.string.KumoNoRounding)).setChecked(KumoConfig.isNoRounding()));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.KumoCalculatorInfo)));
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.KumoProfileSection)));
+        items.add(UItem.asCheck(ID_SHOW_ID_DC, LocaleController.getString(R.string.KumoShowIdDc)).setChecked(KumoConfig.isShowIdDc()));
+        items.add(UItem.asCheck(ID_HIDE_PHONE, LocaleController.getString(R.string.KumoHidePhone)).setChecked(KumoConfig.isHidePhone()));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.KumoShowIdDcInfo)));
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.KumoNetworkSection)));
+        items.add(UItem.asCheck(ID_SPEED_BOOST, LocaleController.getString(R.string.KumoSpeedBoost)).setChecked(KumoConfig.isSpeedBoost()));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.KumoSpeedBoostInfo)));
 
         if (!KumoConfig.isSecretUnlocked()) {
             return;
@@ -155,6 +172,17 @@ public class KumoSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_TIME_SECONDS) {
             KumoConfig.setTimeWithSeconds(!KumoConfig.isTimeWithSeconds());
             LocaleController.getInstance().recreateFormatters();
+            listView.adapter.update(true);
+        } else if (item.id == ID_CALCULATOR || item.id == ID_NO_ROUNDING || item.id == ID_SHOW_ID_DC || item.id == ID_HIDE_PHONE || item.id == ID_SPEED_BOOST) {
+            String flag = item.id == ID_CALCULATOR ? KumoConfig.FLAG_CALCULATOR
+                : item.id == ID_NO_ROUNDING ? KumoConfig.FLAG_NO_ROUNDING
+                : item.id == ID_SHOW_ID_DC ? KumoConfig.FLAG_SHOW_ID_DC
+                : item.id == ID_HIDE_PHONE ? KumoConfig.FLAG_HIDE_PHONE
+                : KumoConfig.FLAG_SPEED_BOOST;
+            KumoConfig.setFlag(flag, !KumoConfig.getFlag(flag));
+            if (item.id == ID_HIDE_PHONE) {
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_NAME);
+            }
             listView.adapter.update(true);
         } else if (item.id == ID_LOCAL_PREMIUM) {
             KumoConfig.setLocalPremium(!KumoConfig.isLocalPremium());

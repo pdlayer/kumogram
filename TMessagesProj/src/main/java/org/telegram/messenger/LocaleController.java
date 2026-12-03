@@ -2893,6 +2893,12 @@ public class LocaleController {
     }
 
     public static String formatShortNumber(int number, int[] rounded) {
+        if (KumoConfig.isNoRounding()) {
+            if (rounded != null) {
+                rounded[0] = number;
+            }
+            return String.format(Locale.US, "%,d", number).replace(',', '\u202F');
+        }
         StringBuilder K = new StringBuilder();
         int lastDec = 0;
         int KCount = 0;

@@ -313,6 +313,12 @@ public class FileLoadOperation {
             downloadChunkSizeBig = 1024 * 128;
             maxDownloadRequestsBig = 8;
         }
+        if (KumoConfig.isSpeedBoost() && !forceSmallChunk && !isStory) {
+            // KumoGram: 1 MB parts (the server maximum) and more parallel requests.
+            downloadChunkSizeBig = 1024 * 1024;
+            maxDownloadRequests = 12;
+            maxDownloadRequestsBig = 12;
+        }
         maxCdnParts = (int) (FileLoader.DEFAULT_MAX_FILE_SIZE / downloadChunkSizeBig);
     }
 

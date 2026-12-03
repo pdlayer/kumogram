@@ -132,6 +132,8 @@ import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LiteMode;
+import org.telegram.messenger.KumoConfig;
+import org.telegram.messenger.KumoCalc;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
@@ -6042,6 +6044,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                     prevText = null;
                     ignorePrevTextChange = false;
                     return;
+                }
+                if (innerTextChange == 0 && KumoConfig.isCalculator()) {
+                    KumoCalc.handle(messageEditText, editable);
                 }
                 if (innerTextChange == 0) {
                     if (nextChangeIsSend) {

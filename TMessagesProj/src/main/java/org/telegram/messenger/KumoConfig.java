@@ -205,6 +205,42 @@ public final class KumoConfig {
         getPrefs().edit().putBoolean(KEY_TIME_WITH_SECONDS, enabled).apply();
     }
 
+    // ---- Simple feature flags (read straight from preferences, which Android caches in memory) ----
+
+    public static final String FLAG_NO_ROUNDING = "no_rounding";
+    public static final String FLAG_SPEED_BOOST = "speed_boost";
+    public static final String FLAG_HIDE_PHONE = "hide_phone";
+    public static final String FLAG_SHOW_ID_DC = "show_id_dc";
+    public static final String FLAG_CALCULATOR = "calculator";
+
+    public static boolean getFlag(String key) {
+        return getPrefs().getBoolean(key, false);
+    }
+
+    public static void setFlag(String key, boolean enabled) {
+        getPrefs().edit().putBoolean(key, enabled).apply();
+    }
+
+    public static boolean isNoRounding() {
+        return getFlag(FLAG_NO_ROUNDING);
+    }
+
+    public static boolean isSpeedBoost() {
+        return getFlag(FLAG_SPEED_BOOST);
+    }
+
+    public static boolean isHidePhone() {
+        return getFlag(FLAG_HIDE_PHONE);
+    }
+
+    public static boolean isShowIdDc() {
+        return getFlag(FLAG_SHOW_ID_DC);
+    }
+
+    public static boolean isCalculator() {
+        return getFlag(FLAG_CALCULATOR);
+    }
+
     public static boolean shouldDropOutgoingRequest(TLObject object) {
         if (!isGhostModeEnabled() || object == null) {
             return false;
