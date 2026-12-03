@@ -206,7 +206,7 @@ public class KumoSettingsActivity extends UniversalFragment {
             ));
 
             logoView = new ImageView(context);
-            logoView.setImageResource(R.drawable.kumo_settings_icon);
+            logoView.setImageResource(R.drawable.kumo_logo);
             logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
             logoView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             logoView.setOnLongClickListener(v -> logoLongPressListener != null && logoLongPressListener.onLongClick(v));
