@@ -19,6 +19,7 @@ public final class KumoConfig {
     private static final String KEY_SECRET_UNLOCKED = "secret_unlocked";
     private static final String KEY_HIDE_SPONSORED = "hide_sponsored";
     private static final String KEY_ALLOW_PROTECTED_CONTENT = "allow_protected_content";
+    private static final String KEY_LOCAL_PREMIUM = "local_premium";
 
     private static volatile boolean loaded;
     private static boolean ghostModeEnabled;
@@ -29,6 +30,7 @@ public final class KumoConfig {
     private static boolean secretUnlocked;
     private static boolean hideSponsored;
     private static boolean allowProtectedContent;
+    private static boolean localPremium;
 
     private KumoConfig() {
     }
@@ -54,6 +56,7 @@ public final class KumoConfig {
             secretUnlocked = prefs.getBoolean(KEY_SECRET_UNLOCKED, false);
             hideSponsored = prefs.getBoolean(KEY_HIDE_SPONSORED, false);
             allowProtectedContent = prefs.getBoolean(KEY_ALLOW_PROTECTED_CONTENT, false);
+            localPremium = prefs.getBoolean(KEY_LOCAL_PREMIUM, false);
             loaded = true;
         }
     }
@@ -145,6 +148,18 @@ public final class KumoConfig {
         ensureLoaded();
         allowProtectedContent = enabled;
         getPrefs().edit().putBoolean(KEY_ALLOW_PROTECTED_CONTENT, enabled).apply();
+    }
+
+    /** Client-side Telegram Premium: unlocks Premium UI on this device only. */
+    public static boolean isLocalPremium() {
+        ensureLoaded();
+        return localPremium;
+    }
+
+    public static void setLocalPremium(boolean enabled) {
+        ensureLoaded();
+        localPremium = enabled;
+        getPrefs().edit().putBoolean(KEY_LOCAL_PREMIUM, enabled).apply();
     }
 
     public static boolean shouldDropOutgoingRequest(TLObject object) {

@@ -273,6 +273,7 @@
     <string name="KumoGhostModeInfo">Скрывает вашу активность, блокируя выбранные исходящие статусы и отметки о прочтении.</string>
     <string name="KumoRestrictionsSection">Ограничения Telegram</string>
     <string name="KumoHideSponsored">Скрыть спонсорские сообщения</string>
-    <string name="KumoAllowProtectedContent">Разрешить копирование и сохранение защищённого контента</string>
-    <string name="KumoRestrictionsInfo">Эти функции нарушают условия использования Telegram API. Используйте на свой риск.</string>
+    <string name="KumoAllowProtectedContent">Разрешить копирование, сохранение и пересылку защищённого контента</string>
+    <string name="KumoRestrictionsInfo">Эти функции нарушают условия использования Telegram API. Используйте на свой риск. Защищённые сообщения пересылаются копией, без «Переслано от». Локальный Premium открывает только интерфейс Premium на этом устройстве, серверные лимиты не меняются.</string>
+    <string name="KumoLocalPremium">Локальный Telegram Premium</string>
 </resources>

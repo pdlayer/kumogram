@@ -21,6 +21,8 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.KumoConfig;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.Theme;
@@ -43,6 +45,7 @@ public class KumoSettingsActivity extends UniversalFragment {
     private static final int ID_GHOST_ONLINE = 5;
     private static final int ID_HIDE_SPONSORED = 6;
     private static final int ID_ALLOW_PROTECTED = 7;
+    private static final int ID_LOCAL_PREMIUM = 8;
 
     public static String getEntryTitle() {
         return LocaleController.getString(R.string.KumoSettingsEntry);
@@ -99,6 +102,7 @@ public class KumoSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(LocaleController.getString(R.string.KumoRestrictionsSection)));
         items.add(UItem.asCheck(ID_HIDE_SPONSORED, LocaleController.getString(R.string.KumoHideSponsored)).setChecked(KumoConfig.isHideSponsored()));
         items.add(UItem.asCheck(ID_ALLOW_PROTECTED, LocaleController.getString(R.string.KumoAllowProtectedContent)).setChecked(KumoConfig.isAllowProtectedContent()));
+        items.add(UItem.asCheck(ID_LOCAL_PREMIUM, LocaleController.getString(R.string.KumoLocalPremium)).setChecked(KumoConfig.isLocalPremium()));
         items.add(UItem.asShadow(LocaleController.getString(R.string.KumoRestrictionsInfo)));
     }
 
@@ -132,6 +136,15 @@ public class KumoSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == ID_ALLOW_PROTECTED) {
             KumoConfig.setAllowProtectedContent(!KumoConfig.isAllowProtectedContent());
+            listView.adapter.update(true);
+        } else if (item.id == ID_LOCAL_PREMIUM) {
+            KumoConfig.setLocalPremium(!KumoConfig.isLocalPremium());
+            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                if (UserConfig.getInstance(a).isClientActivated()) {
+                    NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.currentUserPremiumStatusChanged);
+                }
+            }
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.premiumStatusChangedGlobal);
             listView.adapter.update(true);
         }
     }

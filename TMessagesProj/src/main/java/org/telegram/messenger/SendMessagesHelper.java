@@ -601,6 +601,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     private static DispatchQueue2 mediaSendQueue = new DispatchQueue2("mediaSendQueue");
+
+    /** KumoGram: keeps copied text and media in the same order as the original messages. */
+    static void kumoPostToMediaQueue(Runnable runnable) {
+        mediaSendQueue.postRunnable(runnable);
+    }
     private static ThreadPoolExecutor mediaSendThreadPool;
 
     static {
@@ -2245,6 +2250,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         MessageSuggestionParams suggestionParams
     ) {
         if (messages == null || messages.isEmpty()) {
+            return 0;
+        }
+        if (KumoForwardHelper.shouldCopy(currentAccount, messages)) {
+            KumoForwardHelper.copy(currentAccount, messages, peer, replyToTopMsg, hideCaption, notify, scheduleDate);
             return 0;
         }
         int sendResult = 0;
