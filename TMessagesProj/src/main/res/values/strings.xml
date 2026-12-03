@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">KumoGram</string>
+    <string name="AppNameBeta">KumoGram Beta</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>
@@ -1815,7 +1815,7 @@
     <string name="NotificationGroupFew">%1$s sent %3$s to the group %2$s</string>
     <string name="NotificationGroupAlbum">%1$s sent an album to the group %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s forwarded %3$s to the group %2$s</string>
-    <string name="NotificationHiddenName">Telegram</string>
+    <string name="NotificationHiddenName">KumoGram</string>
     <string name="NotificationHiddenChatName">Telegram</string>
     <string name="NotificationHiddenChatUserName">User</string>
     <string name="NotificationHiddenMessage">New message</string>
@@ -11687,4 +11687,14 @@
     <string name="KumoGhostDontSendTyping">Don\'t send typing status</string>
     <string name="KumoGhostDontSendOnline">Don\'t send online status</string>
     <string name="KumoGhostModeInfo">Hides your activity by blocking selected outgoing status and read requests.</string>
+    <string name="KumoRestrictionsSection">Telegram restrictions</string>
+    <string name="KumoHideSponsored">Hide sponsored messages</string>
+    <string name="KumoAllowProtectedContent">Allow copying, saving and forwarding protected content</string>
+    <string name="KumoRestrictionsInfo">These options break the Telegram API terms of service. Use them at your own risk. Protected messages are forwarded as copies without the \"Forwarded from\" header. Local Premium only unlocks the Premium interface on this device; server-side limits stay the same.</string>
+    <string name="KumoLocalPremium">Local Telegram Premium</string>
+    <string name="KumoChatsSection">Chats</string>
+    <string name="KumoDisableDoubleTap">Disable double-tap reaction</string>
+    <string name="KumoTimeWithSeconds">Show time with seconds</string>
+    <string name="KumoSaveDeleted">Save deleted messages</string>
+    <string name="KumoDeletedMark">deleted</string>
 </resources>

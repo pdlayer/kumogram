@@ -8,6 +8,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -20,6 +21,8 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.KumoConfig;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.Theme;
@@ -40,6 +43,12 @@ public class KumoSettingsActivity extends UniversalFragment {
     private static final int ID_GHOST_READ_STORIES = 3;
     private static final int ID_GHOST_TYPING = 4;
     private static final int ID_GHOST_ONLINE = 5;
+    private static final int ID_HIDE_SPONSORED = 6;
+    private static final int ID_ALLOW_PROTECTED = 7;
+    private static final int ID_LOCAL_PREMIUM = 8;
+    private static final int ID_SAVE_DELETED = 9;
+    private static final int ID_DISABLE_DOUBLE_TAP = 10;
+    private static final int ID_TIME_SECONDS = 11;
 
     public static String getEntryTitle() {
         return LocaleController.getString(R.string.KumoSettingsEntry);
@@ -76,7 +85,16 @@ public class KumoSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(HeaderFactory.of("KumoGram", BuildVars.BUILD_VERSION_STRING));
+        items.add(HeaderFactory.of("KumoGram", BuildVars.BUILD_VERSION_STRING, this::onLogoLongPress));
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.KumoChatsSection)));
+        items.add(UItem.asCheck(ID_DISABLE_DOUBLE_TAP, LocaleController.getString(R.string.KumoDisableDoubleTap)).setChecked(KumoConfig.isDisableDoubleTap()));
+        items.add(UItem.asCheck(ID_TIME_SECONDS, LocaleController.getString(R.string.KumoTimeWithSeconds)).setChecked(KumoConfig.isTimeWithSeconds()));
+        items.add(UItem.asShadow(null));
+
+        if (!KumoConfig.isSecretUnlocked()) {
+            return;
+        }
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.KumoGhostModeSection)));
         boolean ghostEnabled = KumoConfig.isGhostModeEnabled();
@@ -88,6 +106,13 @@ public class KumoSettingsActivity extends UniversalFragment {
             items.add(SubCheckFactory.of(ID_GHOST_ONLINE, LocaleController.getString(R.string.KumoGhostDontSendOnline), KumoConfig.isGhostDontSendOnline()));
         }
         items.add(UItem.asShadow(LocaleController.getString(R.string.KumoGhostModeInfo)));
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.KumoRestrictionsSection)));
+        items.add(UItem.asCheck(ID_HIDE_SPONSORED, LocaleController.getString(R.string.KumoHideSponsored)).setChecked(KumoConfig.isHideSponsored()));
+        items.add(UItem.asCheck(ID_ALLOW_PROTECTED, LocaleController.getString(R.string.KumoAllowProtectedContent)).setChecked(KumoConfig.isAllowProtectedContent()));
+        items.add(UItem.asCheck(ID_SAVE_DELETED, LocaleController.getString(R.string.KumoSaveDeleted)).setChecked(KumoConfig.isSaveDeleted()));
+        items.add(UItem.asCheck(ID_LOCAL_PREMIUM, LocaleController.getString(R.string.KumoLocalPremium)).setChecked(KumoConfig.isLocalPremium()));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.KumoRestrictionsInfo)));
     }
 
     @Override
@@ -115,7 +140,40 @@ public class KumoSettingsActivity extends UniversalFragment {
                 sendOfflineStatus();
             }
             listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_SPONSORED) {
+            KumoConfig.setHideSponsored(!KumoConfig.isHideSponsored());
+            listView.adapter.update(true);
+        } else if (item.id == ID_ALLOW_PROTECTED) {
+            KumoConfig.setAllowProtectedContent(!KumoConfig.isAllowProtectedContent());
+            listView.adapter.update(true);
+        } else if (item.id == ID_SAVE_DELETED) {
+            KumoConfig.setSaveDeleted(!KumoConfig.isSaveDeleted());
+            listView.adapter.update(true);
+        } else if (item.id == ID_DISABLE_DOUBLE_TAP) {
+            KumoConfig.setDisableDoubleTap(!KumoConfig.isDisableDoubleTap());
+            listView.adapter.update(true);
+        } else if (item.id == ID_TIME_SECONDS) {
+            KumoConfig.setTimeWithSeconds(!KumoConfig.isTimeWithSeconds());
+            LocaleController.getInstance().recreateFormatters();
+            listView.adapter.update(true);
+        } else if (item.id == ID_LOCAL_PREMIUM) {
+            KumoConfig.setLocalPremium(!KumoConfig.isLocalPremium());
+            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                if (UserConfig.getInstance(a).isClientActivated()) {
+                    NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.currentUserPremiumStatusChanged);
+                }
+            }
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.premiumStatusChangedGlobal);
+            listView.adapter.update(true);
         }
+    }
+
+    /** Long-press on the logo shows or hides the secret section. */
+    private boolean onLogoLongPress(View logo) {
+        KumoConfig.setSecretUnlocked(!KumoConfig.isSecretUnlocked());
+        logo.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+        listView.adapter.update(true);
+        return true;
     }
 
     private void sendOfflineStatus() {
@@ -134,6 +192,7 @@ public class KumoSettingsActivity extends UniversalFragment {
         private final TextView nameView;
         private final TextView versionView;
         private final Theme.ResourcesProvider resourcesProvider;
+        private View.OnLongClickListener logoLongPressListener;
 
         public HeaderView(Context context, Theme.ResourcesProvider resourcesProvider) {
             super(context);
@@ -150,6 +209,7 @@ public class KumoSettingsActivity extends UniversalFragment {
             logoView.setImageResource(R.drawable.kumo_settings_icon);
             logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
             logoView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            logoView.setOnLongClickListener(v -> logoLongPressListener != null && logoLongPressListener.onLongClick(v));
             addView(logoView, LayoutHelper.createLinear(72, 72, Gravity.CENTER_HORIZONTAL));
 
             nameView = new TextView(context);
@@ -178,9 +238,10 @@ public class KumoSettingsActivity extends UniversalFragment {
             updateColors();
         }
 
-        public void set(CharSequence name, CharSequence version) {
+        public void set(CharSequence name, CharSequence version, View.OnLongClickListener logoLongPressListener) {
             nameView.setText(name);
             versionView.setText(version);
+            this.logoLongPressListener = logoLongPressListener;
         }
 
         @Override
@@ -202,7 +263,7 @@ public class KumoSettingsActivity extends UniversalFragment {
 
         @Override
         public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
-            ((HeaderView) view).set(item.text, item.subtext);
+            ((HeaderView) view).set(item.text, item.subtext, item.object instanceof View.OnLongClickListener ? (View.OnLongClickListener) item.object : null);
         }
 
         @Override
@@ -215,10 +276,11 @@ public class KumoSettingsActivity extends UniversalFragment {
             return false;
         }
 
-        public static UItem of(CharSequence name, CharSequence version) {
+        public static UItem of(CharSequence name, CharSequence version, View.OnLongClickListener logoLongPressListener) {
             UItem item = UItem.ofFactory(HeaderFactory.class);
             item.text = name;
             item.subtext = version;
+            item.object = logoLongPressListener;
             return item;
         }
     }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KumoGram launcher icon: monochrome layer for Android 13 themed icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.6864"
+        android:scaleY="0.6864">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M34.67,70.13 A9.79,9.79 0 1,1 30.38,51.09 A1.8,1.8 0 0,0 31.91,49.08 A14.31,14.31 0 0,1 57.47,38.55 A1.8,1.8 0 0,0 59.90,38.96 A9.04,9.04 0 0,1 73.05,42.54 A1.8,1.8 0 0,0 74.91,43.55 A9.79,9.79 0 0,1 84.39,58.63 A1.8,1.8 0 0,0 84.09,59.73 A13.93,13.93 0 0,1 60.83,70.87 A1.8,1.8 0 0,0 58.41,70.88 A16.00,16.00 0 0,1 36.45,70.56 A1.8,1.8 0 0,0 34.67,70.13 Z" />
+    </group>
+</vector>

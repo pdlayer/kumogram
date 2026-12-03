@@ -171,6 +171,7 @@ import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LanguageDetector;
 import org.telegram.messenger.LiteMode;
+import org.telegram.messenger.KumoConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.LocationController;
 import org.telegram.messenger.MediaController;
@@ -1962,6 +1963,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean hasDoubleTap(View view, int position) {
+            if (KumoConfig.isDisableDoubleTap()) return false;
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
@@ -2904,6 +2906,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.didLoadSendAsPeers)
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
+            .add(NotificationCenter.kumoMessagesMarkedDeleted)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -23106,6 +23109,23 @@ public class ChatActivity extends BaseFragment implements
             removeUnreadPlane(true);
             if (updated && chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged(false);
+            }
+        } else if (id == NotificationCenter.kumoMessagesMarkedDeleted) {
+            long markedChannelId = (Long) args[0];
+            ArrayList<Integer> markedIds = (ArrayList<Integer>) args[1];
+            long currentChannelId = ChatObject.isChannel(currentChat) ? currentChat.id : 0;
+            if (markedChannelId == currentChannelId && chatMode == 0) {
+                boolean changed = false;
+                for (int i = 0; i < messages.size(); i++) {
+                    MessageObject obj = messages.get(i);
+                    if (markedIds.contains(obj.getId())) {
+                        obj.forceUpdate = true;
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    updateVisibleRows(false);
+                }
             }
         } else if (id == NotificationCenter.messagesDeleted) {
             boolean scheduled = (Boolean) args[2];

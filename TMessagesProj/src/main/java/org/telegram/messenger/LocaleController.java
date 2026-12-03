@@ -92,6 +92,9 @@ public class LocaleController {
                     }
                     lang = lang.toLowerCase();
                     formatterDay = createFormatter(lang.toLowerCase().equals("ar") || lang.toLowerCase().equals("ko") ? locale : Locale.US, is24HourFormat ? getStringInternal("formatterDay24H", R.string.formatterDay24H) : getStringInternal("formatterDay12H", R.string.formatterDay12H), is24HourFormat ? "HH:mm" : "h:mm a");
+                    if (KumoConfig.isTimeWithSeconds()) {
+                        formatterDay = createFormatter(lang.equals("ar") || lang.equals("ko") ? locale : Locale.US, is24HourFormat ? "HH:mm:ss" : "h:mm:ss a", is24HourFormat ? "HH:mm:ss" : "h:mm:ss a");
+                    }
                 }
             }
         }

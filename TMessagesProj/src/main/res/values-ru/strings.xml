@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">KumoGram</string>
+    <string name="AppNameBeta">KumoGram Beta</string>
     <string name="LanguageName">Русский</string>
     <string name="English">Английский</string>
     <string name="LanguageNameInEnglish">Russian</string>
@@ -271,4 +271,14 @@
     <string name="KumoGhostDontSendTyping">Не отправлять «печатает...»</string>
     <string name="KumoGhostDontSendOnline">Не отправлять статус «в сети»</string>
     <string name="KumoGhostModeInfo">Скрывает вашу активность, блокируя выбранные исходящие статусы и отметки о прочтении.</string>
+    <string name="KumoRestrictionsSection">Ограничения Telegram</string>
+    <string name="KumoHideSponsored">Скрыть спонсорские сообщения</string>
+    <string name="KumoAllowProtectedContent">Разрешить копирование, сохранение и пересылку защищённого контента</string>
+    <string name="KumoRestrictionsInfo">Эти функции нарушают условия использования Telegram API. Используйте на свой риск. Защищённые сообщения пересылаются копией, без «Переслано от». Локальный Premium открывает только интерфейс Premium на этом устройстве, серверные лимиты не меняются.</string>
+    <string name="KumoLocalPremium">Локальный Telegram Premium</string>
+    <string name="KumoChatsSection">Чаты</string>
+    <string name="KumoDisableDoubleTap">Отключить реакцию двойным тапом</string>
+    <string name="KumoTimeWithSeconds">Время с секундами</string>
+    <string name="KumoSaveDeleted">Сохранять удалённые сообщения</string>
+    <string name="KumoDeletedMark">удалено</string>
 </resources>
