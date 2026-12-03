@@ -82,7 +82,11 @@ public class KumoAccountInfo {
             return "";
         }
         int dc = getDcId(user);
-        return LocaleController.formatString(R.string.KumoIdDc, String.valueOf(user.id), dc > 0 ? String.valueOf(dc) : "?");
+        if (dc <= 0) {
+            // DC is only known from the profile photo; show just the ID otherwise.
+            return "ID " + user.id;
+        }
+        return LocaleController.formatString(R.string.KumoIdDc, String.valueOf(user.id), String.valueOf(dc));
     }
 
     public static String formatRegistration(TLRPC.User user) {
