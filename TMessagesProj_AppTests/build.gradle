@@ -144,8 +144,6 @@ android {
         checkReleaseBuilds = false
     }
 }
-<<<<<<< HEAD
-=======
 
 // Kotlin is needed only by this module's instrumentation tests (AGP's built-in Kotlin).
 kotlin {
@@ -159,4 +157,3 @@ telegramApp {
     apkName = "app.apk"
 }
 
->>>>>>> upstream/master

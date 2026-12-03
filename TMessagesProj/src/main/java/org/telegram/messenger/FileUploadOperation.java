@@ -336,7 +336,12 @@ public class FileUploadOperation {
                     }
                     uploadChunkSize = chunkSize;
                 }
-                maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes) / uploadChunkSize);
+                boolean kumoBoost = KumoConfig.isSpeedBoost() && !slowNetwork;
+                if (kumoBoost) {
+                    // KumoGram: 512 KB parts (the server maximum) and twice as much data in flight.
+                    uploadChunkSize = Math.max(uploadChunkSize, 512);
+                }
+                maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : kumoBoost ? maxUploadingKBytes * 2 : maxUploadingKBytes) / uploadChunkSize);
                 // TDLib uploads premium files over 8 sessions.
                 uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ? ConnectionsManager.UploadConnectionsCountPremium : 4;
 

@@ -171,16 +171,12 @@ android {
     }
 }
 
-<<<<<<< HEAD
-// The upstream Firebase config belongs to Telegram, not KumoGram.
-if (file('src/afatDebug/google-services.json').isFile() || file('src/release/google-services.json').isFile()) {
-    apply plugin: 'com.google.gms.google-services'
-}
-=======
 // Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
 telegramApp {
     apkName = "app.apk"
 }
 
-apply plugin: 'com.google.gms.google-services'
->>>>>>> upstream/master
+// The upstream Firebase config belongs to Telegram, not KumoGram.
+if (file('src/afatDebug/google-services.json').isFile() || file('src/release/google-services.json').isFile()) {
+    apply plugin: 'com.google.gms.google-services'
+}

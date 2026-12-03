@@ -281,4 +281,17 @@
     <string name="KumoTimeWithSeconds">Время с секундами</string>
     <string name="KumoSaveDeleted">Сохранять удалённые сообщения</string>
     <string name="KumoDeletedMark">удалено</string>
+    <string name="KumoPhoneHidden">Номер скрыт</string>
+    <string name="KumoIdDc">ID %1$s · DC %2$s</string>
+    <string name="KumoRegisteredApprox">Аккаунт создан ≈ %1$s</string>
+    <string name="KumoCalculator">Калькулятор и конвертер валют</string>
+    <string name="KumoNoRounding">Не округлять числа</string>
+    <string name="KumoCalculatorInfo">Закончите сообщение знаком «=», чтобы посчитать: 12*(3+4)= или 100 usd= или 100 usd в eur=.</string>
+    <string name="KumoProfileSection">Профиль</string>
+    <string name="KumoShowIdDc">Показывать ID, DC и дату регистрации</string>
+    <string name="KumoHidePhone">Скрыть мой номер телефона</string>
+    <string name="KumoShowIdDcInfo">Нажмите на строку с ID в профиле, чтобы скопировать его. Дата регистрации примерная.</string>
+    <string name="KumoNetworkSection">Сеть</string>
+    <string name="KumoSpeedBoost">Ускорение загрузки и отправки</string>
+    <string name="KumoSpeedBoostInfo">Файлы передаются крупными частями и в несколько потоков. Может расходовать больше батареи и трафика.</string>
 </resources>
