@@ -11692,4 +11692,9 @@
     <string name="KumoAllowProtectedContent">Allow copying, saving and forwarding protected content</string>
     <string name="KumoRestrictionsInfo">These options break the Telegram API terms of service. Use them at your own risk. Protected messages are forwarded as copies without the \"Forwarded from\" header. Local Premium only unlocks the Premium interface on this device; server-side limits stay the same.</string>
     <string name="KumoLocalPremium">Local Telegram Premium</string>
+    <string name="KumoChatsSection">Chats</string>
+    <string name="KumoDisableDoubleTap">Disable double-tap reaction</string>
+    <string name="KumoTimeWithSeconds">Show time with seconds</string>
+    <string name="KumoSaveDeleted">Save deleted messages</string>
+    <string name="KumoDeletedMark">deleted</string>
 </resources>

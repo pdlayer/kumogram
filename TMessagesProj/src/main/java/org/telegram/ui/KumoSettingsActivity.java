@@ -46,6 +46,9 @@ public class KumoSettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_SPONSORED = 6;
     private static final int ID_ALLOW_PROTECTED = 7;
     private static final int ID_LOCAL_PREMIUM = 8;
+    private static final int ID_SAVE_DELETED = 9;
+    private static final int ID_DISABLE_DOUBLE_TAP = 10;
+    private static final int ID_TIME_SECONDS = 11;
 
     public static String getEntryTitle() {
         return LocaleController.getString(R.string.KumoSettingsEntry);
@@ -84,6 +87,11 @@ public class KumoSettingsActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(HeaderFactory.of("KumoGram", BuildVars.BUILD_VERSION_STRING, this::onLogoLongPress));
 
+        items.add(UItem.asHeader(LocaleController.getString(R.string.KumoChatsSection)));
+        items.add(UItem.asCheck(ID_DISABLE_DOUBLE_TAP, LocaleController.getString(R.string.KumoDisableDoubleTap)).setChecked(KumoConfig.isDisableDoubleTap()));
+        items.add(UItem.asCheck(ID_TIME_SECONDS, LocaleController.getString(R.string.KumoTimeWithSeconds)).setChecked(KumoConfig.isTimeWithSeconds()));
+        items.add(UItem.asShadow(null));
+
         if (!KumoConfig.isSecretUnlocked()) {
             return;
         }
@@ -102,6 +110,7 @@ public class KumoSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(LocaleController.getString(R.string.KumoRestrictionsSection)));
         items.add(UItem.asCheck(ID_HIDE_SPONSORED, LocaleController.getString(R.string.KumoHideSponsored)).setChecked(KumoConfig.isHideSponsored()));
         items.add(UItem.asCheck(ID_ALLOW_PROTECTED, LocaleController.getString(R.string.KumoAllowProtectedContent)).setChecked(KumoConfig.isAllowProtectedContent()));
+        items.add(UItem.asCheck(ID_SAVE_DELETED, LocaleController.getString(R.string.KumoSaveDeleted)).setChecked(KumoConfig.isSaveDeleted()));
         items.add(UItem.asCheck(ID_LOCAL_PREMIUM, LocaleController.getString(R.string.KumoLocalPremium)).setChecked(KumoConfig.isLocalPremium()));
         items.add(UItem.asShadow(LocaleController.getString(R.string.KumoRestrictionsInfo)));
     }
@@ -136,6 +145,16 @@ public class KumoSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == ID_ALLOW_PROTECTED) {
             KumoConfig.setAllowProtectedContent(!KumoConfig.isAllowProtectedContent());
+            listView.adapter.update(true);
+        } else if (item.id == ID_SAVE_DELETED) {
+            KumoConfig.setSaveDeleted(!KumoConfig.isSaveDeleted());
+            listView.adapter.update(true);
+        } else if (item.id == ID_DISABLE_DOUBLE_TAP) {
+            KumoConfig.setDisableDoubleTap(!KumoConfig.isDisableDoubleTap());
+            listView.adapter.update(true);
+        } else if (item.id == ID_TIME_SECONDS) {
+            KumoConfig.setTimeWithSeconds(!KumoConfig.isTimeWithSeconds());
+            LocaleController.getInstance().recreateFormatters();
             listView.adapter.update(true);
         } else if (item.id == ID_LOCAL_PREMIUM) {
             KumoConfig.setLocalPremium(!KumoConfig.isLocalPremium());

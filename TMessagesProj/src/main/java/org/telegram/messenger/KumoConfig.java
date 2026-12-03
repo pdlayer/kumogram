@@ -20,6 +20,9 @@ public final class KumoConfig {
     private static final String KEY_HIDE_SPONSORED = "hide_sponsored";
     private static final String KEY_ALLOW_PROTECTED_CONTENT = "allow_protected_content";
     private static final String KEY_LOCAL_PREMIUM = "local_premium";
+    private static final String KEY_SAVE_DELETED = "save_deleted";
+    private static final String KEY_DISABLE_DOUBLE_TAP = "disable_double_tap";
+    private static final String KEY_TIME_WITH_SECONDS = "time_with_seconds";
 
     private static volatile boolean loaded;
     private static boolean ghostModeEnabled;
@@ -31,6 +34,9 @@ public final class KumoConfig {
     private static boolean hideSponsored;
     private static boolean allowProtectedContent;
     private static boolean localPremium;
+    private static boolean saveDeleted;
+    private static boolean disableDoubleTap;
+    private static boolean timeWithSeconds;
 
     private KumoConfig() {
     }
@@ -57,6 +63,9 @@ public final class KumoConfig {
             hideSponsored = prefs.getBoolean(KEY_HIDE_SPONSORED, false);
             allowProtectedContent = prefs.getBoolean(KEY_ALLOW_PROTECTED_CONTENT, false);
             localPremium = prefs.getBoolean(KEY_LOCAL_PREMIUM, false);
+            saveDeleted = prefs.getBoolean(KEY_SAVE_DELETED, false);
+            disableDoubleTap = prefs.getBoolean(KEY_DISABLE_DOUBLE_TAP, false);
+            timeWithSeconds = prefs.getBoolean(KEY_TIME_WITH_SECONDS, false);
             loaded = true;
         }
     }
@@ -160,6 +169,40 @@ public final class KumoConfig {
         ensureLoaded();
         localPremium = enabled;
         getPrefs().edit().putBoolean(KEY_LOCAL_PREMIUM, enabled).apply();
+    }
+
+    /** Keep messages that others delete; they stay in the chat marked as deleted. */
+    public static boolean isSaveDeleted() {
+        ensureLoaded();
+        return saveDeleted;
+    }
+
+    public static void setSaveDeleted(boolean enabled) {
+        ensureLoaded();
+        saveDeleted = enabled;
+        getPrefs().edit().putBoolean(KEY_SAVE_DELETED, enabled).apply();
+    }
+
+    public static boolean isDisableDoubleTap() {
+        ensureLoaded();
+        return disableDoubleTap;
+    }
+
+    public static void setDisableDoubleTap(boolean enabled) {
+        ensureLoaded();
+        disableDoubleTap = enabled;
+        getPrefs().edit().putBoolean(KEY_DISABLE_DOUBLE_TAP, enabled).apply();
+    }
+
+    public static boolean isTimeWithSeconds() {
+        ensureLoaded();
+        return timeWithSeconds;
+    }
+
+    public static void setTimeWithSeconds(boolean enabled) {
+        ensureLoaded();
+        timeWithSeconds = enabled;
+        getPrefs().edit().putBoolean(KEY_TIME_WITH_SECONDS, enabled).apply();
     }
 
     public static boolean shouldDropOutgoingRequest(TLObject object) {
